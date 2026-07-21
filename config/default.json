@@ -1,0 +1,256 @@
+{
+  "$schema": "./config/validation/config-schema.json",
+  "version": "2.0.0",
+  "skill_name": "biosafety-lab-risk-assessment",
+  "release_date": "2025-01-20",
+  "llm": {
+    "model": "claude-opus-4-7",
+    "temperature": 0.3,
+    "max_tokens": 4096,
+    "timeout_seconds": 120
+  },
+  "sources": {
+    "web_search": {
+      "enabled": true,
+      "timeout_seconds": 30,
+      "max_retries": 3,
+      "retry_delay_seconds": 2
+    },
+    "web_fetch": {
+      "enabled": true,
+      "timeout_seconds": 45,
+      "max_retries": 3,
+      "retry_delay_seconds": 2
+    },
+    "knowledge_base": {
+      "path": "SECOND-KNOWLEDGE-BRAIN.md",
+      "fallback_enabled": true,
+      "max_cache_age_hours": 168
+    }
+  },
+  "quality_gates": {
+    "universal": {
+      "U1": {
+        "name": "Minimum sources",
+        "check": "at_least_3_sources_with_1_authoritative",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": true
+      },
+      "U2": {
+        "name": "Disclosure before recommendation",
+        "check": "disclosure_section_present_before_conclusion",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": true
+      },
+      "U3": {
+        "name": "Evidence hierarchy",
+        "check": "each_source_has_tier_label",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": false
+      },
+      "U4": {
+        "name": "Language matching",
+        "check": "output_language_matches_user_preference",
+        "auto_fix": true,
+        "retry_limit": 1,
+        "blocking": false
+      },
+      "U5": {
+        "name": "Template compliance",
+        "check": "all_required_sections_present",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": true
+      },
+      "U6": {
+        "name": "Claim traceability",
+        "check": "every_claim_has_source_or_flag",
+        "auto_fix": false,
+        "retry_limit": 1,
+        "blocking": false
+      }
+    },
+    "domain": {
+      "G1": {
+        "name": "Pathogen risk group classification",
+        "check": "pathogens_classified_into_rg1_4",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": true
+      },
+      "G2": {
+        "name": "Containment level determination",
+        "check": "bsl_level_determined_with_barriers_assessed",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": true
+      },
+      "G3": {
+        "name": "Incident response definition",
+        "check": "spill_and_exposure_response_defined",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": true
+      },
+      "G4": {
+        "name": "Decontamination procedures",
+        "check": "decontamination_and_waste_procedures_specified",
+        "auto_fix": true,
+        "retry_limit": 2,
+        "blocking": true
+      }
+    }
+  },
+  "graceful_degradation": {
+    "levels": {
+      "0": {
+        "name": "Full capacity",
+        "description": "All primary sources reachable",
+        "behavior": "full_evidenced_analysis"
+      },
+      "1": {
+        "name": "Partial degradation",
+        "description": "Some primary sources fail",
+        "behavior": "use_secondary_sources_flag_substitutions"
+      },
+      "2": {
+        "name": "Knowledge base fallback",
+        "description": "Most live sources fail",
+        "behavior": "knowledge_base_only_flag_historical_context"
+      },
+      "3": {
+        "name": "Missing variables",
+        "description": "Required input variable missing/stale",
+        "behavior": "proceed_with_available_flag_unavailable_no_fabrication"
+      },
+      "4": {
+        "name": "Critical failure",
+        "description": "All sources and knowledge base fail",
+        "behavior": "emit_unavailability_notice_no_output"
+      }
+    },
+    "banner_template": "⚠️ LIMITATION NOTICE\nThis output was generated with reduced data availability (Level {level}). Cross-check with current data before acting. Substituted/missing sources are flagged inline."
+  },
+  "performance": {
+    "token_budget_per_skill": {
+      "sub-gather-requirements": 1500,
+      "sub-evidence-collector": 5000,
+      "sub-core-analysis": 10000,
+      "sub-knowledge-updater": 3000,
+      "sub-advisor": 7000
+    },
+    "context_window": {
+      "target_percent": 70,
+      "compression_threshold_percent": 85,
+      "prune_strategy": "oldest_first"
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "json",
+    "output_dir": "logs",
+    "rotation": {
+      "max_size_mb": 10,
+      "max_files": 5
+    },
+    "categories": {
+      "skill_execution": true,
+      "gate_checks": true,
+      "source_access": true,
+      "errors": true,
+      "performance": true
+    }
+  },
+  "languages": {
+    "default": "en",
+    "supported": ["en", "vi"],
+    "detection": {
+      "vietnamese_chars": "àáảãạăâđèéêìíòóôơùúưý",
+      "confidence_threshold": 0.7
+    }
+  },
+  "feature_flags": {
+    "parallel_execution": false,
+    "caching_enabled": true,
+    "metrics_collection": true,
+    "debug_mode": false
+  },
+  "domain": {
+    "biosafety": {
+      "risk_groups": {
+        "RG1": {
+          "name": "No or low individual and community risk",
+          "bsl": 1,
+          "examples": ["E. coli K12", "Bacillus subtilis", "Saccharomyces cerevisiae"]
+        },
+        "RG2": {
+          "name": "Moderate individual risk, low community risk",
+          "bsl": 2,
+          "examples": ["Staphylococcus aureus", "Streptococcus pneumoniae", "Influenza virus"]
+        },
+        "RG3": {
+          "name": "High individual risk, low community risk",
+          "bsl": 3,
+          "examples": ["Mycobacterium tuberculosis", "SARS-CoV-2 cultures", "Brucella spp."]
+        },
+        "RG4": {
+          "name": "High individual and community risk",
+          "bsl": 4,
+          "examples": ["Ebola virus", "Marburg virus", "Lassa virus"]
+        }
+      },
+      "containment_levels": {
+        "BSL1": {
+          "description": "Basic laboratory, no special containment",
+          "primary_barriers": ["Standard microbiological practices"],
+          "secondary_barriers": ["Sink with hand washing", "Doors for access control"]
+        },
+        "BSL2": {
+          "description": "Containment for moderate-risk agents",
+          "primary_barriers": ["BSL1 + BSC (Class II)", "Lab coat", "Gloves", "Eye protection"],
+          "secondary_barriers": ["BSL1 + Autoclave", "Biomedical waste", "Directional airflow recommended"]
+        },
+        "BSL3": {
+          "description": "Containment for high-risk agents",
+          "primary_barriers": ["BSL2 + Respiratory protection", "Solid-front lab coat"],
+          "secondary_barriers": ["BSL2 + Directional airflow", "Negative pressure", "Sealed penetrations", "Hands-free sink"]
+        },
+        "BSL4": {
+          "description": "Maximum containment for dangerous agents",
+          "primary_barriers": ["BSL3 + Positive pressure suit", "Class III BSC"],
+          "secondary_barriers": ["BSL3 + Separate building", "Airlock", "Efficient decontamination systems"]
+        }
+      }
+    }
+  },
+  "knowledge_updater": {
+    "schedule": {
+      "academic": "weekly_monday_0800",
+      "news": "daily_0700"
+    },
+    "sources": {
+      "arxiv": {
+        "enabled": false,
+        "categories": [],
+        "max_results": 10
+      },
+      "semantic_scholar": {
+        "enabled": true,
+        "max_results": 10
+      },
+      "rss": {
+        "enabled": false,
+        "feeds": []
+      }
+    },
+    "scoring": {
+      "recency_weight": 0.4,
+      "keyword_relevance_weight": 0.4,
+      "citation_count_weight": 0.2
+    },
+    "max_new_entries_per_run": 20
+  }
+}

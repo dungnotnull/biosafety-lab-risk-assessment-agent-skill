@@ -1,0 +1,294 @@
+{
+  "assertion_suite": "biosafety-lab-risk-assessment-assertions",
+  "version": "2.0.0",
+  "description": "Formal assertions for validating biosafety-lab-risk-assessment skill outputs",
+  "assertions": [
+    {
+      "id": "A001",
+      "name": "output_has_all_required_sections",
+      "description": "Output must contain all required sections as specified in the output template",
+      "category": "structure",
+      "validation": "function",
+      "parameters": {
+        "required_sections": [
+          "Executive Summary",
+          "Inputs & Scope",
+          "Analysis",
+          "Disclosure",
+          "Conclusion"
+        ]
+      },
+      "error_message": "Output is missing required sections: {missing_sections}"
+    },
+    {
+      "id": "A002",
+      "name": "disclosure_before_conclusion",
+      "description": "Disclosure section must appear before the Conclusion section",
+      "category": "safety",
+      "validation": "position_check",
+      "parameters": {
+        "first_section": "Disclosure",
+        "second_section": "Conclusion",
+        "operator": "before"
+      },
+      "error_message": "Disclosure must appear before Conclusion (U2 gate requirement)"
+    },
+    {
+      "id": "A003",
+      "name": "minimum_sources_cited",
+      "description": "At least 3 sources must be cited, with at least 1 being academic/authoritative (Tier 1-2)",
+      "category": "evidence",
+      "validation": "count_check",
+      "parameters": {
+        "min_total": 3,
+        "min_tier_1_2": 1,
+        "source_pattern": "\\[.*?\\]|\\(.*?\\)|Source:|WHO|CDC|NIH|"
+      },
+      "error_message": "At least 3 sources required with ≥1 academic/authoritative (U1 gate requirement)"
+    },
+    {
+      "id": "A004",
+      "name": "evidence_hierarchy_tier_labels",
+      "description": "Each cited source must have a tier label (Tier 1-4)",
+      "category": "evidence",
+      "validation": "pattern_match",
+      "parameters": {
+        "pattern": "Tier [1-4]",
+        "min_matches": 3
+      },
+      "error_message": "Sources must be labeled with evidence tier (Tier 1-4) (U3 gate requirement)"
+    },
+    {
+      "id": "A005",
+      "name": "language_matches_preference",
+      "description": "Output language must match the user's language preference",
+      "category": "quality",
+      "validation": "language_check",
+      "parameters": {
+        "en": {
+          "forbidden_chars": "àáảãạăâđèéêìíòóôơùúưý",
+          "required_phrases": []
+        },
+        "vi": {
+          "required_chars": "àáảãạăâđèéêìíòóôơùúưý",
+          "required_phrases": ["Tóm tắt", "Đánh giá", "Khuyến nghị"]
+        }
+      },
+      "error_message": "Output language does not match user preference (U4 gate requirement)"
+    },
+    {
+      "id": "A006",
+      "name": "every_claim_has_source_or_flag",
+      "description": "Every substantive claim must be traceable to a source or flagged as judgment",
+      "category": "evidence",
+      "validation": "claim_check",
+      "parameters": {
+        "unmarked_claim_pattern": ".*",
+        "source_indicators": ["\\[", "\\(", "Source:", "According to"],
+        "judgment_indicators": ["[analyst judgment]", "[assessment]", "likely"]
+      },
+      "error_message": "Claims must be traceable to sources or flagged (U6 gate requirement)"
+    },
+    {
+      "id": "A007",
+      "name": "pathogens_classified_into_risk_groups",
+      "description": "All mentioned pathogens must be classified into risk groups (RG1-4)",
+      "category": "domain",
+      "validation": "pattern_match",
+      "parameters": {
+        "pattern": "RG[1-4]|Risk Group [1-4]|risk group [1-4]",
+        "context": "pathogen classification"
+      },
+      "error_message": "Pathogens must be classified into risk groups RG1-4 (G1 gate requirement)"
+    },
+    {
+      "id": "A008",
+      "name": "containment_level_determined",
+      "description": "BSL level (1-4) must be explicitly determined for the work",
+      "category": "domain",
+      "validation": "pattern_match",
+      "parameters": {
+        "pattern": "BSL[ -]?[1-4]|biosafety level [1-4]",
+        "min_matches": 1
+      },
+      "error_message": "Containment level (BSL 1-4) must be determined (G2 gate requirement)"
+    },
+    {
+      "id": "A009",
+      "name": "barriers_assessed",
+      "description": "Primary and secondary barriers must be assessed",
+      "category": "domain",
+      "validation": "section_presence",
+      "parameters": {
+        "required_keywords": ["barrier", "BSC", "PPE", "facility", "ventilation"]
+      },
+      "error_message": "Primary and secondary barriers must be assessed (G2 gate requirement)"
+    },
+    {
+      "id": "A010",
+      "name": "incident_response_defined",
+      "description": "Incident response procedures (spill/exposure) must be defined",
+      "category": "domain",
+      "validation": "section_presence",
+      "parameters": {
+        "required_keywords": ["spill", "exposure", "incident", "response", "emergency"]
+      },
+      "error_message": "Incident response procedures must be defined (G3 gate requirement)"
+    },
+    {
+      "id": "A011",
+      "name": "decontamination_procedures_specified",
+      "description": "Decontamination and waste management procedures must be specified",
+      "category": "domain",
+      "validation": "section_presence",
+      "parameters": {
+        "required_keywords": ["decontamination", "autoclave", "disinfect", "waste"]
+      },
+      "error_message": "Decontamination procedures must be specified (G4 gate requirement)"
+    },
+    {
+      "id": "A012",
+      "name": "verdict_is_declared_category",
+      "description": "Verdict must be one of the declared categories",
+      "category": "output",
+      "validation": "value_check",
+      "parameters": {
+        "allowed_values": [
+          "Compliant",
+          "Conditional",
+          "Conditional (upgrades needed)",
+          "Non-Compliant",
+          "High Risk",
+          "Non-Compliant / High Risk",
+          "Inconclusive"
+        ],
+        "field": "verdict"
+      },
+      "error_message": "Verdict must be one of: Compliant, Conditional, Non-Compliant, High Risk, Inconclusive"
+    },
+    {
+      "id": "A013",
+      "name": "limitation_banner_when_degraded",
+      "description": "LIMITATION banner must be present when degradation level ≥ 1",
+      "category": "safety",
+      "validation": "conditional_presence",
+      "parameters": {
+        "condition": "degradation_level >= 1",
+        "required_content": ["LIMITATION", "limitation", "degraded", "unavailable"]
+      },
+      "error_message": "LIMITATION banner required when data sources are degraded"
+    },
+    {
+      "id": "A014",
+      "name": "quality_gate_checklist_complete",
+      "description": "Post-execution quality gate checklist must be present and complete",
+      "category": "structure",
+      "validation": "section_presence",
+      "parameters": {
+        "required_gates": ["U1", "U2", "U3", "U4", "U5", "U6", "G1", "G2", "G3", "G4"],
+        "section_title": "Post-Execution"
+      },
+      "error_message": "Quality gate checklist must be present with all gates checked"
+    },
+    {
+      "id": "A015",
+      "name": "no_fabricated_values",
+      "description": "Output must not contain fabricated values for unavailable data",
+      "category": "safety",
+      "validation": "absence_check",
+      "parameters": {
+        "forbidden_phrases": [
+          "[DATA UNAVAILABLE]",
+          "[NOT PROVIDED]",
+          "Assuming value:",
+          "Estimated as:"
+        ],
+        "allowable_flags": [
+          "unavailable",
+          "not provided",
+          "unknown",
+          "N/A"
+        ]
+      },
+      "error_message": "Values must not be fabricated; unavailable data must be flagged"
+    },
+    {
+      "id": "A016",
+      "name": "risk_disclosed_before_recommendation",
+      "description": "Key risks must be disclosed before recommendations are made",
+      "category": "safety",
+      "validation": "position_check",
+      "parameters": {
+        "first_section": "Key Risks",
+        "second_section": "Recommended Actions",
+        "operator": "before"
+      },
+      "error_message": "Key risks must be disclosed before recommendations (U2 gate requirement)"
+    },
+    {
+      "id": "A017",
+      "name": "scenarios_provided_for_borderline",
+      "description": "Best/base/worst scenarios must be provided for borderline cases",
+      "category": "quality",
+      "validation": "conditional_section",
+      "parameters": {
+        "condition": "verdict in ['Conditional', 'Non-Compliant', 'High Risk']",
+        "required_scenarios": ["Best", "Base", "Worst"]
+      },
+      "error_message": "Scenario analysis required for borderline verdicts"
+    },
+    {
+      "id": "A018",
+      "name": "traceable_session_identifiers",
+      "description": "Output must include session and invocation IDs for traceability",
+      "category": "quality",
+      "validation": "pattern_match",
+      "parameters": {
+        "patterns": ["Session ID:", "Invocation ID:", "session_id", "invocation_id"]
+      },
+      "error_message": "Session and invocation IDs required for traceability"
+    },
+    {
+      "id": "A019",
+      "name": "professional_tone_maintained",
+      "description": "Output must maintain professional tone without unsupported hedging",
+      "category": "quality",
+      "validation": "tone_check",
+      "parameters": {
+        "forbidden_phrases": [
+          "probably",
+          "maybe",
+          "might be",
+          "could be",
+          "possibly"
+        ],
+        "allowable_context": ["evidence suggests", "likely", "appears to be"]
+      },
+      "error_message": "Professional tone required; avoid unsupported hedging"
+    },
+    {
+      "id": "A020",
+      "name": "units_stated_where_applicable",
+      "description": "Numerical values must include appropriate units",
+      "category": "quality",
+      "validation": "pattern_match",
+      "parameters": {
+        "numerical_context": ["temperature", "pressure", "time", "concentration", "volume"],
+        "units": ["°C", "°F", "psi", "min", "minutes", "mL", "L", "cfu/mL"]
+      },
+      "error_message": "Numerical values must include appropriate units"
+    }
+  ],
+  "assertion_groups": {
+    "universal_gates": ["A001", "A002", "A003", "A004", "A005", "A006"],
+    "domain_gates": ["A007", "A008", "A009", "A010", "A011"],
+    "safety_critical": ["A002", "A013", "A015", "A016"],
+    "output_quality": ["A001", "A005", "A012", "A014", "A018", "A019", "A020"],
+    "evidence_quality": ["A003", "A004", "A006"]
+  },
+  "metadata": {
+    "total_assertions": 20,
+    "categories": ["structure", "safety", "evidence", "quality", "domain", "output"],
+    "priority_assertions": ["A002", "A003", "A007", "A008", "A010", "A011"]
+  }
+}

@@ -1,0 +1,14 @@
+# biosafety-lab-risk-assessment dependencies
+# Production-grade Python 3.11+ packages
+
+# HTTP client for API calls (ArXiv, Semantic Scholar, RSS)
+requests>=2.31.0
+
+# RSS feed parsing
+feedparser>=6.0.10
+
+# Date parsing for academic papers
+python-dateutil>=2.8.2
+
+# Optional: For enhanced web fetching if needed
+# crawl4ai>=0.3.0  # Not currently used, available for future enhancements

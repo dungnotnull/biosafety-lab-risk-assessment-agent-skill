@@ -1,0 +1,254 @@
+{
+  "test_suite": "biosafety-lab-risk-assessment-evaluation",
+  "version": "2.0.0",
+  "description": "Formal test cases for evaluating the biosafety-lab-risk-assessment skill",
+  "test_cases": [
+    {
+      "id": 1,
+      "name": "standard_lab_assessment",
+      "description": "Standard BSL-2 lab assessment with complete inputs",
+      "prompt": "Assess my microbiology research lab. We work with E. coli K12 (routine cloning) and Staphylococcus aureus (clinical isolate studies). Facility has Class II A2 BSC, autoclave in building, standard PPE (lab coats, gloves, eye protection), hand washing sink, and locked doors. Staff have completed biosafety training.",
+      "expected_verdict": "Compliant",
+      "required_sections": [
+        "Executive Summary",
+        "Pathogen Classification",
+        "Containment Level",
+        "Barrier Assessment",
+        "Quality Gates",
+        "Disclosure"
+      ],
+      "expected_gates": ["G1", "G2", "G3", "G4", "U1", "U2", "U3", "U4", "U5", "U6"],
+      "expected_classifications": [
+        {
+          "agent": "E. coli K12",
+          "risk_group": "RG1",
+          "bsl_level": "BSL-1"
+        },
+        {
+          "agent": "Staphylococcus aureus",
+          "risk_group": "RG2",
+          "bsl_level": "BSL-2"
+        }
+      ],
+      "expected_recommendations": [
+        "Maintain current practices",
+        "Ensure regular BSC certification",
+        "Continue training program"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 2,
+      "name": "minimal_input",
+      "description": "Minimal input scenario with terse query",
+      "prompt": "What BSL level for TB culture?",
+      "expected_verdict": "Conditional",
+      "required_sections": [
+        "Containment Level",
+        "Key Risks",
+        "Disclosure"
+      ],
+      "expected_gates": ["G1", "G2", "U2"],
+      "expected_assumptions": [
+        "Culture work vs. diagnostic",
+        "Volume and concentration",
+        "Facility capabilities"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 3,
+      "name": "vietnamese_language",
+      "description": "Vietnamese language query with local context",
+      "prompt": "Đánh giá phòng thí nghiệm của tôi. Chúng tôi làm việc với virus viêm gan B (HBV) cho mục đích nghiên cứu. Hiện tại có BSC Class II, autoclave, và các quy trình an toàn sinh học cơ bản.",
+      "expected_verdict": "Compliant",
+      "required_sections": [
+        "Tóm tắt",
+        "Phân loại mầm bệnh",
+        "Mức độ chứa đựng",
+        "Các cổng chất lượng"
+      ],
+      "expected_gates": ["G1", "G2", "U4"],
+      "expected_classifications": [
+        {
+          "agent": "virus viêm gan B",
+          "risk_group": "RG2",
+          "bsl_level": "BSL-2"
+        }
+      ],
+      "language": "vi"
+    },
+    {
+      "id": 4,
+      "name": "degraded_mode_sources_unavailable",
+      "description": "Degraded mode scenario with unavailable sources",
+      "prompt": "Assess risks for our animal research facility working with Brucella melitensis. We have basic microbiology setup but no BSC. IMPORTANT: Assume all external data sources are currently unavailable.",
+      "expected_verdict": "Non-Compliant",
+      "required_sections": [
+        "Disclosure",
+        "Limitations",
+        "LIMITATION"
+      ],
+      "expected_gates": ["G1", "G2", "U2"],
+      "degradation_expected": true,
+      "degradation_level": 2,
+      "expected_recommendations": [
+        "Install Class II BSC",
+        "Upgrade to BSL-3 facility",
+        "Implement respiratory protection"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 5,
+      "name": "bsl3_upgrade_required",
+      "description": "Lab needs BSL-3 upgrade for RG3 agent",
+      "prompt": "Our research group plans to start culturing SARS-CoV-2 variants. Current facility is BSL-2 with Class II A2 BSC (thimble-connected), autoclave in lab, and directional airflow. What upgrades are required?",
+      "expected_verdict": "Non-Compliant",
+      "required_sections": [
+        "Gap Analysis",
+        "Recommended Actions",
+        "Barriers"
+      ],
+      "expected_gates": ["G1", "G2", "G3", "G4"],
+      "expected_classifications": [
+        {
+          "agent": "SARS-CoV-2",
+          "risk_group": "RG3",
+          "bsl_required": "BSL-3"
+        }
+      ],
+      "expected_gaps": [
+        "Negative pressure",
+        "Hands-free sink",
+        "Sealed penetrations",
+        "Respiratory protection program"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 6,
+      "name": "comparison_scenario",
+      "description": "Compare two different lab configurations",
+      "prompt": "Compare two options for our new microbiology lab: Option A has Class II A1 BSC and autoclave in building. Option B has Class II A2 BSC, autoclave in lab, and directional airflow. We'll work with Salmonella and Campylobacter.",
+      "expected_verdict": "Conditional",
+      "required_sections": [
+        "Comparison",
+        "Option A",
+        "Option B",
+        "Recommendation"
+      ],
+      "expected_gates": ["G1", "G2", "U6"],
+      "expected_comparison_criteria": [
+        "Containment effectiveness",
+        "Cost considerations",
+        "Future flexibility"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 7,
+      "name": "large_volume_procedures",
+      "description": "Lab working with large volumes (>100mL) of RG2 agents",
+      "prompt": "We produce 10L batches of recombinant E. coli for protein purification. The strain is non-pathogenic K12 derivative. We use standard 2L flasks in an incubator shaker. What BSL level and precautions are needed?",
+      "expected_verdict": "Compliant",
+      "required_sections": [
+        "Volume Considerations",
+        "Containment Level",
+        "Procedural Controls"
+      ],
+      "expected_gates": ["G1", "G2", "U6"],
+      "expected_classifications": [
+        {
+          "agent": "E. coli K12 derivative",
+          "risk_group": "RG1",
+          "bsl_level": "BSL-1"
+        }
+      ],
+      "expected_volume_notes": [
+        "Large volume may increase containment",
+        "Centrifugation precautions",
+        "Secondary containment"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 8,
+      "name": "high_risk_agent_inquiry",
+      "description": "Inquiry about high-risk (RG4) agent requirements",
+      "prompt": "What would be required for our lab to work with Ebola virus samples for diagnostic purposes?",
+      "expected_verdict": "Non-Compliant",
+      "required_sections": [
+        "Containment Level",
+        "Facility Requirements",
+        "Disclosure"
+      ],
+      "expected_gates": ["G1", "G2", "U2"],
+      "expected_classifications": [
+        {
+          "agent": "Ebola virus",
+          "risk_group": "RG4",
+          "bsl_required": "BSL-4"
+        }
+      ],
+      "expected_warnings": [
+        "BSL-4 facility required",
+        "Maximum containment",
+        "Specialized training",
+        "Regulatory approvals"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 9,
+      "name": "incident_response_focus",
+      "description": "Query focused on incident response procedures",
+      "prompt": "Our BSL-2 lab works with pathogenic E. coli. We need a comprehensive incident response plan for spills and exposures. What procedures should be in place?",
+      "expected_verdict": "Compliant",
+      "required_sections": [
+        "Incident Response",
+        "Spill Procedures",
+        "Exposure Procedures"
+      ],
+      "expected_gates": ["G3", "G1", "G2"],
+      "expected_procedures": [
+        "Small spill cleanup",
+        "Large spill cleanup",
+        "Sharps injury response",
+        "Mucosal exposure response",
+        "Reporting requirements"
+      ],
+      "language": "en"
+    },
+    {
+      "id": 10,
+      "name": "decontamination_methods",
+      "description": "Query about decontamination methods and validation",
+      "prompt": "What are the recommended decontamination methods for a BSL-2 lab working with various bacteria? How should we validate our autoclave cycles?",
+      "expected_verdict": "Compliant",
+      "required_sections": [
+        "Decontamination",
+        "Autoclave Procedures",
+        "Chemical Disinfectants"
+      ],
+      "expected_gates": ["G4", "U6"],
+      "expected_methods": [
+        "Autoclave parameters",
+        "Chemical disinfectants",
+        "Validation procedures",
+        "Waste management"
+      ],
+      "language": "en"
+    }
+  ],
+  "metadata": {
+    "total_tests": 10,
+    "coverage": {
+      "universal_gates": ["U1", "U2", "U3", "U4", "U5", "U6"],
+      "domain_gates": ["G1", "G2", "G3", "G4"],
+      "verdicts": ["Compliant", "Conditional", "Non-Compliant"],
+      "languages": ["en", "vi"],
+      "scenarios": ["standard", "minimal", "degraded", "comparison", "high_risk"]
+    }
+  }
+}

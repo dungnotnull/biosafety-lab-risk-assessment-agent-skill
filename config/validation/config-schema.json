@@ -1,0 +1,283 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://972026.github.io/skill-library/config-schema.json",
+  "title": "Biosafety Lab Risk Assessment Skill Configuration Schema",
+  "description": "Schema for validating skill configuration files",
+  "type": "object",
+  "required": ["version", "skill_name", "llm", "sources", "quality_gates"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the configuration"
+    },
+    "skill_name": {
+      "type": "string",
+      "const": "biosafety-lab-risk-assessment"
+    },
+    "llm": {
+      "type": "object",
+      "required": ["model", "temperature", "max_tokens"],
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "LLM model identifier"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Sampling temperature"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000,
+          "description": "Maximum tokens per request"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "default": 120
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "required": ["web_search", "web_fetch", "knowledge_base"],
+      "properties": {
+        "web_search": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "timeout_seconds": { "type": "integer" },
+            "max_retries": { "type": "integer" },
+            "retry_delay_seconds": { "type": "number" }
+          }
+        },
+        "web_fetch": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "timeout_seconds": { "type": "integer" },
+            "max_retries": { "type": "integer" },
+            "retry_delay_seconds": { "type": "number" }
+          }
+        },
+        "knowledge_base": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string" },
+            "fallback_enabled": { "type": "boolean" },
+            "max_cache_age_hours": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "quality_gates": {
+      "type": "object",
+      "properties": {
+        "universal": {
+          "type": "object",
+          "patternProperties": {
+            "U[1-6]": {
+              "type": "object",
+              "required": ["name", "check", "auto_fix", "retry_limit"],
+              "properties": {
+                "name": { "type": "string" },
+                "check": { "type": "string" },
+                "auto_fix": { "type": "boolean" },
+                "retry_limit": { "type": "integer", "minimum": 0 },
+                "blocking": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        "domain": {
+          "type": "object",
+          "patternProperties": {
+            "G[1-4]": {
+              "type": "object",
+              "required": ["name", "check", "auto_fix", "retry_limit"],
+              "properties": {
+                "name": { "type": "string" },
+                "check": { "type": "string" },
+                "auto_fix": { "type": "boolean" },
+                "retry_limit": { "type": "integer", "minimum": 0 },
+                "blocking": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "graceful_degradation": {
+      "type": "object",
+      "required": ["levels", "banner_template"],
+      "properties": {
+        "levels": {
+          "type": "object",
+          "patternProperties": {
+            "[0-4]": {
+              "type": "object",
+              "required": ["name", "description", "behavior"],
+              "properties": {
+                "name": { "type": "string" },
+                "description": { "type": "string" },
+                "behavior": { "type": "string" }
+              }
+            }
+          }
+        },
+        "banner_template": { "type": "string" }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "token_budget_per_skill": {
+          "type": "object",
+          "patternProperties": {
+            ".*": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "context_window": {
+          "type": "object",
+          "properties": {
+            "target_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+            "compression_threshold_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+            "prune_strategy": { "type": "string", "enum": ["oldest_first", "lowest_priority_first", "summary"] }
+          }
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "properties": {
+        "level": { "type": "string", "enum": ["DEBUG", "INFO", "WARN", "ERROR"] },
+        "format": { "type": "string", "enum": ["json", "text"] },
+        "output_dir": { "type": "string" },
+        "rotation": {
+          "type": "object",
+          "properties": {
+            "max_size_mb": { "type": "integer" },
+            "max_files": { "type": "integer" }
+          }
+        },
+        "categories": {
+          "type": "object",
+          "patternProperties": {
+            ".*": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "object",
+      "properties": {
+        "default": { "type": "string" },
+        "supported": { "type": "array", "items": { "type": "string" } },
+        "detection": {
+          "type": "object",
+          "properties": {
+            "vietnamese_chars": { "type": "string" },
+            "confidence_threshold": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "feature_flags": {
+      "type": "object",
+      "properties": {
+        "parallel_execution": { "type": "boolean" },
+        "caching_enabled": { "type": "boolean" },
+        "metrics_collection": { "type": "boolean" },
+        "debug_mode": { "type": "boolean" }
+      }
+    },
+    "domain": {
+      "type": "object",
+      "properties": {
+        "biosafety": {
+          "type": "object",
+          "properties": {
+            "risk_groups": {
+              "type": "object",
+              "patternProperties": {
+                "RG[1-4]": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string" },
+                    "bsl": { "type": "integer", "minimum": 1, "maximum": 4 },
+                    "examples": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            },
+            "containment_levels": {
+              "type": "object",
+              "patternProperties": {
+                "BSL[1-4]": {
+                  "type": "object",
+                  "properties": {
+                    "description": { "type": "string" },
+                    "primary_barriers": { "type": "array", "items": { "type": "string" } },
+                    "secondary_barriers": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "knowledge_updater": {
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "type": "object",
+          "properties": {
+            "academic": { "type": "string" },
+            "news": { "type": "string" }
+          }
+        },
+        "sources": {
+          "type": "object",
+          "properties": {
+            "arxiv": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "categories": { "type": "array", "items": { "type": "string" } },
+                "max_results": { "type": "integer" }
+              }
+            },
+            "semantic_scholar": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "max_results": { "type": "integer" }
+              }
+            },
+            "rss": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "feeds": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "recency_weight": { "type": "number" },
+            "keyword_relevance_weight": { "type": "number" },
+            "citation_count_weight": { "type": "number" }
+          }
+        },
+        "max_new_entries_per_run": { "type": "integer" }
+      }
+    }
+  }
+}
